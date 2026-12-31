@@ -13,18 +13,21 @@ One PDF per panel, all from the exact solution. Nothing is simulated.
     spectrum_survival.pdf   the match-length spectrum behind f
     spectrum_hazard.pdf     the measured p(L) behind p_het
 
-Each panel is about 60 x 52 mm with 6 pt Carlito text, cropped to its content,
-so that it drops into a multi-panel figure without rescaling.
+Each panel is about 60 x 52 mm with 6 pt Arial text (Liberation Sans where
+Arial is not installed), cropped to its content, so that it drops into a
+multi-panel figure without rescaling.
 """
 
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt          # noqa: E402
+from matplotlib import font_manager      # noqa: E402
 
 from .model import Params            # noqa: E402
 from . import model, genome            # noqa: E402
@@ -39,11 +42,27 @@ STYLE = {
     "xtick.labelsize": 6, "ytick.labelsize": 6, "legend.fontsize": 6,
     "axes.spines.top": False, "axes.spines.right": False,
     "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
-    "lines.linewidth": 1.5, "pdf.fonttype": 42, "font.family": "sans-serif",
-    "font.sans-serif": ["Carlito"], "mathtext.fontset": "custom",
-    "mathtext.rm": "Carlito", "mathtext.it": "Carlito:italic",
-    "mathtext.bf": "Carlito:bold", "mathtext.sf": "Carlito",
+    "lines.linewidth": 1.5, "pdf.fonttype": 42,
 }
+
+
+def find_font() -> str:
+    """Arial, the font journals ask for. Where it is not installed,
+    Liberation Sans, shipped here: free, each letter as wide as in Arial."""
+    if "Arial" in font_manager.get_font_names():
+        return "Arial"
+    for file in (Path(__file__).parent / "fonts").glob("*.ttf"):
+        font_manager.fontManager.addfont(file)
+    return "Liberation Sans"
+
+
+def _font_style() -> dict:
+    font = find_font()
+    return {
+        "font.family": font, "mathtext.fontset": "custom",
+        "mathtext.rm": font, "mathtext.it": f"{font}:italic",
+        "mathtext.bf": f"{font}:bold", "mathtext.sf": font,
+    }
 
 
 def _scalar(prm: Params) -> Params:
@@ -374,7 +393,7 @@ def spectrum_hazard(ax, agg: dict, bg: dict) -> None:
 # =====================================================================
 
 def _plot(outdir: str, name: str, draw) -> str:
-    with plt.rc_context(STYLE):
+    with plt.rc_context(STYLE | _font_style()):
         fig, ax = plt.subplots(figsize=PANEL)
         draw(ax)
         os.makedirs(outdir, exist_ok=True)
