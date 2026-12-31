@@ -101,13 +101,21 @@ The derivations are in the docstrings of `model.py`, in the same order.
 ## Use
 
 ```bash
-conda env create -f environment.yml && conda activate homozip   # or pip install -e .
+uv sync      # create .venv with the locked dependencies
+uv run pytest
 
-homozip theory   params.yaml                  # closed forms and the fidelity bound
-homozip figures  params.yaml -o output/fig    # one PDF per panel
-homozip spectrum --genome S288c.fa --filament LY.yaml \
-                 [--mask chr2:471858-473926] --output output/spectrum.json
+uv run homozip theory   params.yaml                  # closed forms and the fidelity bound
+uv run homozip figures  params.yaml -o output/fig    # one PDF per panel
+
+# match-length spectrum on the whole genome, then with the donor masked
+uv run homozip spectrum --genome resources/S288c-Lys2.fa --filament resources/LY.yaml \
+    --output output/spectrum.json
+uv run homozip spectrum --genome resources/S288c-Lys2.fa --filament resources/LY.yaml \
+    --mask chr2:471858-473926 --output output/spectrum_masked.json
 ```
+
+The same commands are ready to launch from PyCharm (`.run/`) and VS Code
+(`.vscode/launch.json`); both use the `.venv` that `uv sync` creates.
 
 `resources/spectrum/` holds the two measurements behind `f` and `p_het`,
 one on the whole genome and one with the donor masked.
@@ -116,6 +124,7 @@ one on the whole genome and one with the donor masked.
 src/homozip/model.py      parameters, the one-site chain, and its solution
 src/homozip/genome.py     match-length spectrum of a filament against a genome
 src/homozip/figures.py    one PDF per panel
+src/homozip/fonts/        Liberation Sans, replaces Arial where it is not installed
 src/homozip/main.py       command line
 tests/test_homozip.py     the closed forms against the chain
 ```
