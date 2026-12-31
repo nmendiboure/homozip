@@ -162,7 +162,7 @@ def test_search_time_distribution_and_its_mean():
     t = np.linspace(0.0, 6.0 * model.mean_search_time(prm), 4001)
     dist = model.search_time_distribution(prm, t)
     assert dist["cdf"][-1] > 0.99
-    assert np.trapz(dist["pdf"], t) == pytest.approx(dist["cdf"][-1], rel=5e-3)
+    assert np.trapezoid(dist["pdf"], t) == pytest.approx(dist["cdf"][-1], rel=5e-3)
     # A fresh filament has every site free, so it starts faster than the
     # steady state: the exact mean is below the estimate, by about one
     # background occupancy. On an empty filament the two agree.
@@ -170,3 +170,17 @@ def test_search_time_distribution_and_its_mean():
     dilute = Params(kon=0.01)
     assert model.mean_search_time_exact(dilute) == pytest.approx(
         model.mean_search_time(dilute), rel=1e-2)
+
+
+# ---- figures --------------------------------------------------------
+
+def test_without_arial_the_shipped_font_is_used(monkeypatch):
+    from matplotlib import font_manager
+    from homozip.figures import find_font
+    # A computer with no font at all: all four styles are found here
+    monkeypatch.setattr(font_manager.fontManager, "ttflist", [])
+    monkeypatch.setattr(font_manager, "get_font_names", lambda: [])
+    assert find_font() == "Liberation Sans"
+    styles = {(font.style, font.weight)
+              for font in font_manager.fontManager.ttflist}
+    assert len(styles) == 4

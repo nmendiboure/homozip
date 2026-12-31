@@ -435,7 +435,7 @@ def mean_search_time_exact(prm: Params, t_max: float | None = None,
     surv_n = (1.0 - fp["cdf_H"]) ** prm.n_sites
     h = float(fp["hazard_H"][-1])
     tail = surv_n[-1] / (prm.n_sites * h) if h > 0.0 else math.inf
-    return float(np.trapz(surv_n, t)) + tail
+    return float(np.trapezoid(surv_n, t)) + tail
 
 
 def half_time(prm: Params, n_points: int = 2001) -> float:
